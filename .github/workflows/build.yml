@@ -20,14 +20,12 @@ jobs:
         run: |
           ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
-            echo "Found zip: $ZIP_FILE - extracting..."
+            echo "Extracting $ZIP_FILE..."
             unzip -o "$ZIP_FILE"
           fi
-          # اگر فایل‌ها درون یک پوشه قرار داشتند، آن‌ها را به ریشه منتقل می‌کند
           if [ ! -f "settings.gradle.kts" ]; then
             DIR=$(find . -maxdepth 2 -name "settings.gradle.kts" -exec dirname {} \;)
             if [ -n "$DIR" ] && [ "$DIR" != "." ]; then
-              echo "Moving files from $DIR to root..."
               cp -r $DIR/* .
             fi
           fi
@@ -38,13 +36,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Accept Android Licenses
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses || true
 
       - name: Build debug APK with Gradle 8.7
         shell: bash
